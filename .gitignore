@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets & lokal database (må ALDRIG committes)
+**/.jwt_secret
+**/data.db
+**/data.db-*
+
+# Miljøvariabler
+.env
+.env.*
+
+# Lokal tooling / editor
+.claude/settings.local.json
+.DS_Store
+*.log

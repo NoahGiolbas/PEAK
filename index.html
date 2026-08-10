@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B0D10">
+<title>PEAK — Træning mod EM 2026</title>
+<style>
+  :root{
+    --bg:#0B0D10;
+    --bg-elev:#14171C;
+    --bg-elev2:#1B1F26;
+    --line:rgba(255,255,255,.07);
+    --line-strong:rgba(255,255,255,.12);
+    --txt:#F4F6F8;
+    --txt-dim:#9AA3AD;
+    --txt-faint:#5E6670;
+    --accent:#C6FF43;
+    --accent-ink:#0B0D10;
+    --green:#4ADE80;
+    --amber:#FBBF24;
+    --red:#F87171;
+    --blue:#60A5FA;
+    --radius:20px;
+    --radius-sm:14px;
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bot:env(safe-area-inset-bottom,0px);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    background:#06070A;
+    color:var(--txt);
+    -webkit-font-smoothing:antialiased;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;
+    padding:0;
+  }
+  /* ------- Phone frame (desktop preview) ------- */
+  .device{
+    position:relative;
+    width:100%;
+    max-width:430px;
+    height:100vh;
+    max-height:932px;
+    background:var(--bg);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  @media(min-width:480px){
+    body{padding:28px;background:radial-gradient(1200px 700px at 50% -10%,#12161c,#06070A 60%)}
+    .device{
+      border-radius:44px;
+      box-shadow:0 0 0 11px #1c1f24, 0 0 0 13px #303439, 0 40px 90px -20px rgba(0,0,0,.8);
+      height:900px;
+    }
+  }
+  /* ------- Scroll area ------- */
+  .screen{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    padding:calc(var(--safe-top) + 8px) 20px 120px;
+    display:none;
+    animation:fade .35s ease;
+  }
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* ------- Status bar mimic ------- */
+  .statusbar{
+    height:calc(var(--safe-top) + 14px);
+    flex:0 0 auto;
+    display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 2px;font-size:14px;font-weight:600;letter-spacing:.2px;
+    color:var(--txt);opacity:.85;
+  }
+  .statusbar .dots{display:flex;gap:5px;align-items:center}
+  .statusbar .dots span{font-size:12px}
+
+  /* ------- Typography / helpers ------- */
+  h1{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  h2{font-size:19px;font-weight:700;letter-spacing:-.3px}
+  h3{font-size:15px;font-weight:700}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--txt-faint)}
+  .dim{color:var(--txt-dim)}
+  .faint{color:var(--txt-faint)}
+  .accent{color:var(--accent)}
+  .row{display:flex;align-items:center}
+  .between{justify-content:space-between}
+  .gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+  .mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt28{margin-top:28px}
+  .card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--bg-elev2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--txt-dim)}
+
+  /* ------- Buttons ------- */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:16px;border-radius:16px;border:none;
+    font-family:var(--font);font-size:16px;font-weight:700;cursor:pointer;
+    transition:transform .08s ease, opacity .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-ghost{background:var(--bg-elev2);color:var(--txt);border:1px solid var(--line-strong)}
+  .btn-sm{padding:11px 16px;font-size:14px;width:auto;border-radius:12px}
+
+  /* ------- Bottom tab bar ------- */
+  .tabbar{
+    flex:0 0 auto;
+    display:flex;justify-content:space-around;align-items:center;
+    padding:10px 8px calc(var(--safe-bot) + 10px);
+    background:rgba(11,13,16,.82);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-top:1px solid var(--line);
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:none;border:none;cursor:pointer;color:var(--txt-faint);
+    font-size:10px;font-weight:600;flex:1;padding:2px;transition:color .2s;
+  }
+  .tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9}
+  .tab.active{color:var(--accent)}
+  .tab.fab{position:relative;top:-2px}
+  .tab.fab .fabc{
+    width:48px;height:48px;border-radius:16px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;color:var(--accent-ink);
+    box-shadow:0 8px 20px -6px rgba(198,255,67,.6);
+  }
+  .tab.fab .fabc svg{stroke:var(--accent-ink);stroke-width:2.4}
+
+  /* ------- Readiness ring ------- */
+  .ring-wrap{position:relative;width:190px;height:190px;margin:0 auto}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-center .val{font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1}
+  .ring-center .lab{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt-dim);margin-top:4px}
+
+  /* ------- Progress / timeline ------- */
+  .bar{height:8px;border-radius:99px;background:var(--bg-elev2);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .phase{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .phase:last-child{border-bottom:none}
+  .phase .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:2px solid var(--line-strong);margin-top:3px;background:var(--bg)}
+  .phase.done .dot{background:var(--txt-faint);border-color:var(--txt-faint)}
+  .phase.now .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px rgba(198,255,67,.16)}
+  .phase .rail{position:relative}
+
+  /* ------- Exercise card ------- */
+  .ex{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px}
+  .ex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .setrow{display:grid;grid-template-columns:26px 1fr 1fr 64px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .setrow .sn{font-weight:700;color:var(--txt-faint);font-size:13px;text-align:center}
+  .kgbox{background:var(--bg-elev2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .kgbox .k{font-size:16px;font-weight:800}
+  .kgbox .t{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--txt-faint);margin-bottom:2px}
+  .kginput{width:100%;background:transparent;border:none;color:var(--accent);font-family:var(--font);font-size:16px;font-weight:800;text-align:center;outline:none}
+  .kginput::placeholder{color:var(--txt-faint)}
+  .setrow .chk{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg-elev2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt-faint)}
+  .setrow.done .chk{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .adjust{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--bg-elev2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+
+  /* ------- Sheet / modal ------- */
+  .sheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+  .sheet-scrim.open{opacity:1;pointer-events:auto}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:50;
+    background:var(--bg-elev);border-top-left-radius:28px;border-top-right-radius:28px;
+    border-top:1px solid var(--line-strong);
+    padding:10px 22px calc(var(--safe-bot) + 26px);
+    transform:translateY(110%);transition:transform .38s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet.open{transform:translateY(0)}
+  .grabber{width:38px;height:5px;border-radius:99px;background:var(--line-strong);margin:8px auto 14px}
+
+  /* RPE scale */
+  .rpe-scale{display:flex;gap:6px;margin-top:18px}
+  .rpe-scale button{
+    flex:1;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg-elev2);color:var(--txt-dim);font-weight:800;font-size:15px;cursor:pointer;transition:.12s;
+  }
+  .rpe-scale button.sel{color:var(--accent-ink);transform:scale(1.06)}
+
+  /* onboarding */
+  .ob-progress{display:flex;gap:6px;margin:8px 0 22px}
+  .ob-progress i{flex:1;height:4px;border-radius:9px;background:var(--bg-elev2)}
+  .ob-progress i.on{background:var(--accent)}
+  .field{margin-top:16px}
+  .field label{font-size:13px;font-weight:600;color:var(--txt-dim);display:block;margin-bottom:8px}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--bg-elev);border:1px solid var(--line-strong);border-radius:14px;
+    padding:15px;color:var(--txt);font-family:var(--font);font-size:16px;outline:none;
+  }
+  .field textarea{resize:vertical;line-height:1.4;min-height:52px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .sport-list{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--bg-elev2);border:1px solid var(--line-strong);border-radius:12px;overflow-y:auto;max-height:240px;box-shadow:0 14px 34px -10px rgba(0,0,0,.75)}
+  .sport-list button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 14px;color:var(--txt);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer}
+  .sport-list button:last-child{border-bottom:none}
+  .sport-list button:active{background:var(--bg-elev)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chips button{background:var(--bg-elev);border:1px solid var(--line-strong);color:var(--txt-dim);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .chips button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .metric{flex:1;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+  .metric .n{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .metric .l{font-size:11px;font-weight:600;color:var(--txt-faint);margin-top:2px}
+
+  .logrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .logrow:last-child{border-bottom:none}
+  .logrow .ic{width:42px;height:42px;border-radius:12px;background:var(--bg-elev2);display:flex;align-items:center;justify-content:center;font-size:20px}
+
+  /* toggle switch */
+  .switch{width:52px;height:31px;border-radius:99px;background:var(--bg-elev2);border:1px solid var(--line-strong);position:relative;cursor:pointer;transition:.22s;flex:0 0 auto}
+  .switch.on{background:var(--accent);border-color:var(--accent)}
+  .switch i{position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:.22s cubic-bezier(.32,.72,0,1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .switch.on i{left:23px}
+
+  .src{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt-faint);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px 7px;margin-top:8px}
+
+  /* rest timer */
+  .rest-timer{
+    position:absolute;left:12px;right:12px;bottom:calc(var(--safe-bot) + 14px);z-index:45;
+    background:var(--bg-elev2);border:1px solid var(--line-strong);border-radius:24px;
+    padding:16px 18px 18px;box-shadow:0 22px 55px -12px rgba(0,0,0,.75);
+    transform:translateY(180%);transition:transform .42s cubic-bezier(.32,.72,0,1);
+  }
+  .rest-timer.show{transform:translateY(0)}
+  .rest-timer.done{border-color:var(--accent)}
+  .rest-adj{width:58px;padding:12px 0;border-radius:13px;border:1px solid var(--line-strong);background:var(--bg-elev);color:var(--txt);font-family:var(--font);font-weight:700;font-size:14px;cursor:pointer}
+  .rest-adj:active{transform:scale(.95)}
+  #restTime{font-size:42px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1}
+
+  /* program: metode-valg */
+  .choice-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;position:relative;font-family:var(--font);color:var(--txt);transition:transform .1s}
+  .choice-card:active{transform:scale(.99)}
+  .choice-card .cc-ic{flex:0 0 auto;width:52px;height:52px;border-radius:15px;background:var(--bg-elev2);display:flex;align-items:center;justify-content:center;font-size:26px}
+  .choice-card .cc-body{flex:1}
+  .choice-card .cc-body h2{font-size:17px}
+  .choice-card .cc-body p{color:var(--txt-dim);font-size:12.5px;line-height:1.45;margin-top:4px}
+  .choice-card .cc-arrow{color:var(--txt-faint);font-size:22px;flex:0 0 auto}
+  .choice-card .cc-tag{position:absolute;top:-9px;right:16px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+  .back-btn{display:inline-flex;align-items:center;gap:4px;background:var(--bg-elev2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--font)}
+  .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line-strong);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;color:var(--txt-dim);background:var(--bg-elev)}
+  .dropzone .dz-ic{font-size:34px}
+  .build-day{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px}
+  .build-ex{display:grid;grid-template-columns:1fr 52px 52px;gap:8px;margin-top:8px}
+  .build-ex input,.day-name{background:var(--bg-elev2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--txt);font-family:var(--font);font-size:14px;outline:none}
+  .build-ex input:focus,.day-name:focus{border-color:var(--accent)}
+  .mini-add{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;margin-top:10px;font-family:var(--font)}
+  .ex-suggest{position:absolute;z-index:55;background:var(--bg-elev2);border:1px solid var(--line-strong);border-radius:12px;overflow-y:auto;max-height:236px;box-shadow:0 14px 34px -10px rgba(0,0,0,.75)}
+  .ex-suggest button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:11px 13px;cursor:pointer;font-family:var(--font)}
+  .ex-suggest button:last-child{border-bottom:none}
+  .ex-suggest button:active{background:var(--bg-elev)}
+  .ex-suggest .es-name{color:var(--txt);font-size:14px;font-weight:600}
+  .ex-suggest .es-eq{color:var(--txt-faint);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  /* program: redigerbar fase/pas/øvelse */
+  .phase-btn{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:14px 0;cursor:pointer;font-family:var(--font);color:var(--txt)}
+  .phase-btn:last-child{border-bottom:none}
+  .row-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;cursor:pointer;font-family:var(--font);color:var(--txt);margin-top:10px}
+  .edit-h1{width:100%;background:none;border:none;border-bottom:1px dashed transparent;color:var(--txt);font-family:var(--font);font-size:26px;font-weight:800;letter-spacing:-.5px;outline:none;padding:2px 0}
+  .edit-h1:focus{border-bottom-color:var(--line-strong)}
+  .edit-sub{width:100%;background:none;border:none;color:var(--txt-dim);font-family:var(--font);font-size:14px;outline:none;padding:2px 0}
+  .edit-sub:focus{color:var(--txt)}
+  .ex-edit{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px}
+  .ex-title{flex:1;min-width:0;background:var(--bg-elev2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--txt);font-family:var(--font);font-weight:700;font-size:15px;outline:none}
+  .ex-title:focus{border-color:var(--accent)}
+  .icon-btn{width:34px;height:34px;flex:0 0 auto;margin-left:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg-elev2);color:var(--txt-faint);cursor:pointer;font-size:14px}
+  .ex-edit-grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+  .mini-lab{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt-faint);margin-bottom:4px}
+  .mini-in{width:100%;background:var(--bg-elev2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--txt);font-family:var(--font);font-size:14px;font-weight:600;outline:none;text-align:center}
+  .mini-in:focus{border-color:var(--accent)}
+  .chip-btn{flex:1;background:var(--bg-elev2);border:1px solid var(--line-strong);color:var(--txt);border-radius:12px;padding:11px;font-family:var(--font);font-weight:700;font-size:13px;cursor:pointer}
+  .chip-btn:active{transform:scale(.98)}
+  .reuse-ex{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--bg-elev2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:6px;cursor:pointer;font-family:var(--font);color:var(--txt);font-size:13.5px;font-weight:600}
+  .reuse-ex:active{background:var(--bg-elev)}
+
+  /* auth */
+  .seg{display:flex;background:var(--bg-elev2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+  .seg button{flex:1;padding:12px;border:none;background:none;color:var(--txt-dim);font-family:var(--font);font-weight:700;font-size:14px;border-radius:10px;cursor:pointer;transition:.15s}
+  .seg button.on{background:var(--accent);color:var(--accent-ink)}
+  .auth-err{color:var(--red);font-size:13px;font-weight:600;margin-top:12px;min-height:18px}
+  #s-auth input[type=password]{letter-spacing:3px}
+  #s-auth input[type=password]::placeholder{letter-spacing:normal}
+
+  .hidden{display:none!important}
+  .toast{
+    position:absolute;left:50%;bottom:96px;transform:translate(-50%,20px);
+    background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;
+    padding:12px 18px;border-radius:14px;z-index:60;opacity:0;pointer-events:none;
+    transition:.3s;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="device" id="device">
+
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <span class="dots"><span>􀙇</span><span>􀉾</span><span>􀛨</span></span>
+  </div>
+
+  <!-- ============ AUTH (login / opret) ============ -->
+  <section class="screen active" id="s-auth">
+    <div style="height:calc(var(--safe-top) + 30px)"></div>
+    <div style="text-align:center">
+      <div style="font-size:36px;font-weight:900;letter-spacing:3px">PEAK</div>
+      <div class="faint mt4" style="font-size:13px">Din vej til toppform</div>
+    </div>
+
+    <div class="seg mt28" id="authSeg">
+      <button class="on" data-m="login" onclick="authMode('login')">Log ind</button>
+      <button data-m="signup" onclick="authMode('signup')">Opret konto</button>
+    </div>
+
+    <form class="mt8" id="formLogin" onsubmit="return doLogin(event)">
+      <div class="field"><label>E-mail eller brugernavn</label><input id="liId" type="text" autocomplete="username" placeholder="fx noah eller dig@mail.dk"></div>
+      <div class="field"><label>Adgangskode</label><input id="liPw" type="password" autocomplete="current-password" placeholder="Din adgangskode"></div>
+      <div class="auth-err" id="liErr"></div>
+      <button class="btn btn-primary" type="submit" id="liBtn">Log ind</button>
+    </form>
+
+    <form class="mt8 hidden" id="formSignup" onsubmit="return doSignup(event)">
+      <div class="field"><label>E-mail</label><input id="suEmail" type="email" autocomplete="email" placeholder="dig@mail.dk"></div>
+      <div class="field"><label>Brugernavn</label><input id="suUser" type="text" autocomplete="username" placeholder="3-20 tegn"></div>
+      <div class="field"><label>Adgangskode</label><input id="suPw" type="password" autocomplete="new-password" placeholder="Mindst 8 tegn"></div>
+      <div class="auth-err" id="suErr"></div>
+      <button class="btn btn-primary" type="submit" id="suBtn">Opret konto</button>
+    </form>
+
+    <p class="faint mt24" style="text-align:center;font-size:11.5px;line-height:1.5">🔒 Din adgangskode gemmes sikkert (hashet med bcrypt) — aldrig i klartekst.</p>
+  </section>
+
+  <!-- ============ ONBOARDING ============ -->
+  <section class="screen" id="s-onboard">
+    <div class="ob-progress" id="obProg"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <!-- step 0 -->
+    <div class="ob-step" data-step="0">
+      <div class="eyebrow">Velkommen</div>
+      <h1 class="mt8">Din personlige<br>vej til <span class="accent">toppform</span>.</h1>
+      <p class="dim mt16" style="font-size:15px;line-height:1.55">
+        Opret din konto med et par oplysninger om dig og dit mål.
+        Bagefter kan du bygge dine egne træningsprogrammer under Program.
+      </p>
+      <div class="card mt24">
+        <div class="row gap12"><div style="font-size:22px">🎯</div><div><h3>Sæt ét mål</h3><p class="faint" style="font-size:13px">En konkurrence, en sæson — eller bare i form.</p></div></div>
+        <div class="row gap12 mt16"><div style="font-size:22px">🏋️</div><div><h3>Progressiv overload</h3><p class="faint" style="font-size:13px">Vægten justeres automatisk ud fra det du løfter.</p></div></div>
+        <div class="row gap12 mt16"><div style="font-size:22px">🔋</div><div><h3>Belastning & readiness</h3><p class="faint" style="font-size:13px">Din krop tracked på tværs af al din træning.</p></div></div>
+      </div>
+    </div>
+
+    <!-- step 1 -->
+    <div class="ob-step hidden" data-step="1">
+      <div class="eyebrow">Om dig</div>
+      <h1 class="mt8">Lidt om dig</h1>
+      <div class="field"><label>Navn</label><input id="obName" type="text" placeholder="Dit navn"></div>
+      <div class="row gap12">
+        <div class="field" style="flex:1"><label>Alder</label><input id="obAge" type="number" placeholder="fx 25" inputmode="numeric"></div>
+        <div class="field" style="flex:1"><label>Vægt (kg)</label><input id="obWeight" type="number" placeholder="fx 75" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label>Køn</label>
+        <div class="chips"><button>Mand</button><button>Kvinde</button><button>Andet</button></div>
+      </div>
+      <div class="field"><label>Erfaring med styrketræning</label>
+        <div class="chips"><button>Begynder</button><button class="sel">Øvet</button><button>Elite</button></div>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="ob-step hidden" data-step="2">
+      <div class="eyebrow">Din sport</div>
+      <h1 class="mt8">Dyrker du en sport?</h1>
+      <p class="dim mt8" style="font-size:13.5px">Valgfrit — men det hjælper med at målrette dit program. Søg og vælg din sport.</p>
+      <div class="field" style="position:relative">
+        <label>Sportsgren (valgfrit)</label>
+        <input id="obSport" type="text" autocomplete="off" placeholder="Søg efter din sport…" oninput="onSportSearch()" onfocus="onSportSearch()" onblur="setTimeout(hideSportList,150)">
+        <div id="obSportList" class="sport-list hidden"></div>
+      </div>
+      <div class="field"><label>Anden ugentlig træning (valgfrit — tælles med i belastning)</label>
+        <div class="chips"><button>Holdtræning</button><button>Boldspil</button><button>Løb / cardio</button><button>Sprint</button></div>
+      </div>
+      <div class="field"><label>Tilgængeligt udstyr</label>
+        <div class="chips"><button class="sel">Fuldt gym</button><button>Håndvægte</button><button>Hjemme</button><button>Plyo-bokse</button></div>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="ob-step hidden" data-step="3">
+      <div class="eyebrow">Dit mål</div>
+      <h1 class="mt8">Hvad er dit mål?</h1>
+      <div class="field"><label>Vælg et mål — eller skriv dit eget</label>
+        <div class="chips" id="obGoalChips"><button>Komme i form</button><button>Blive stærkere</button><button>Bygge muskler</button><button>Tabe mig</button><button>Forbedre min sport</button></div>
+      </div>
+      <div class="field"><input id="obGoal" type="text" placeholder="Dit mål (valgfrit)"></div>
+      <div class="field"><label>Måldato (valgfrit)</label><input id="obDate" type="date"></div>
+      <div class="field"><label>Primært fokus</label>
+        <div class="chips"><button>Maksimal styrke</button><button>Power / eksplosivitet</button><button class="sel">Muskelmasse</button><button>Generel form</button></div>
+      </div>
+      <p class="faint mt16" style="font-size:12.5px;line-height:1.5">Dine løftetal (1RM) tilføjer du senere — fx når du bygger et træningsprogram.</p>
+    </div>
+
+    <div class="mt28 row gap12">
+      <button class="btn btn-ghost hidden" id="obBack" style="flex:0 0 56px" onclick="obStep(-1)">←</button>
+      <button class="btn btn-primary" id="obNext" onclick="obStep(1)">Fortsæt</button>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" id="s-home">
+    <div class="row between mt8">
+      <div>
+        <div class="faint" style="font-size:13px" id="homeDate">I dag</div>
+        <h1 style="font-size:26px">God morgen, <span id="homeName">Noah</span></h1>
+      </div>
+      <div id="homeAvatar" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#C6FF43,#4ADE80);display:flex;align-items:center;justify-content:center;color:#0B0D10;font-weight:800;font-size:17px">N</div>
+    </div>
+
+    <!-- Goal countdown (dynamisk) -->
+    <div id="goalCard" class="mt20"></div>
+
+    <!-- Readiness + today -->
+    <div class="row gap12 mt16">
+      <div class="metric"><div class="n" style="color:var(--green)">82</div><div class="l">Readiness</div></div>
+      <div class="metric"><div class="n">1420</div><div class="l">Belastning · 7d</div></div>
+      <div class="metric"><div class="n" style="color:var(--amber)">1.3</div><div class="l">A:C ratio</div></div>
+    </div>
+
+    <!-- Today's session -->
+    <div class="eyebrow mt28">Dagens træning</div>
+    <div id="todayWorkout" class="mt12"></div>
+
+    <div id="weekPlan">
+    <div class="eyebrow mt28">Denne uge</div>
+    <div class="card mt12">
+      <div class="row between"><div class="row gap12"><span style="font-size:18px">✅</span><div><h3>Man · Holdtræning (spring)</h3><div class="faint" style="font-size:12px">Belastning 340 · sRPE 6</div></div></div><span class="faint">›</span></div>
+      <div class="row between mt16"><div class="row gap12"><span style="font-size:18px">🟢</span><div><h3>Tir · Pas A — i dag</h3><div class="faint" style="font-size:12px">Klar · readiness 82</div></div></div><span class="faint">›</span></div>
+      <div class="row between mt16"><div class="row gap12"><span style="font-size:18px;opacity:.5">⚪️</span><div><h3 class="dim">Tor · Holdtræning</h3></div></div><span class="faint">›</span></div>
+      <div class="row between mt16"><div class="row gap12"><span style="font-size:18px;opacity:.5">⚪️</span><div><h3 class="dim">Fre · Pas B — Overkrop + reaktiv</h3></div></div><span class="faint">›</span></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRAM ============ -->
+  <!-- Bibliotek: alle programmer -->
+  <section class="screen" id="s-programs">
+    <div class="eyebrow mt8">Bibliotek</div>
+    <h1 class="mt4">Programmer</h1>
+    <p class="dim mt8" style="font-size:14px">Alle dine styrketræningsprogrammer. Åbn ét for at redigere — eller lav et nyt.</p>
+    <div id="programList" class="mt16"></div>
+    <button class="btn btn-primary mt16" onclick="go('programSetup')">+ Nyt program</button>
+  </section>
+
+  <!-- Program-detalje (faser) -->
+  <section class="screen" id="s-program">
+    <div class="row between mt8">
+      <button class="back-btn" onclick="go('programs')">‹ Programmer</button>
+      <span class="pill" id="programBadge">🤖 AI-genereret</span>
+    </div>
+    <input id="programTitleInput" class="edit-h1 mt16" oninput="renameProgram(this.value)" placeholder="Programnavn">
+    <p class="dim mt4" style="font-size:13.5px">Tryk på en fase for at se pas og øvelser — og redigér frit.</p>
+    <div id="phaseList" class="mt16"></div>
+    <button class="btn btn-ghost mt16" onclick="addPhase()">+ Tilføj fase / blok</button>
+
+    <div class="eyebrow mt28">1RM & progression</div>
+    <div class="card mt12">
+      <div class="row between"><div><h3>Trap bar dødløft</h3><div class="faint" style="font-size:12px">Opdateret 3. aug</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800">200<span style="font-size:13px" class="faint"> kg</span></div><div style="font-size:12px;color:var(--green)">▲ +8% siden juli</div></div></div>
+      <div class="bar mt12"><i style="width:80%"></i></div>
+      <div class="row between mt16" style="border-top:1px solid var(--line);padding-top:16px"><div><h3>Dødløft (konv.)</h3><div class="faint" style="font-size:12px">135 kg arbejdsvægt</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800">180<span style="font-size:13px" class="faint"> kg</span></div><div style="font-size:12px;color:var(--green)">▲ på sporet</div></div></div>
+    </div>
+    <button class="btn btn-ghost mt20" onclick="deleteProgram()" style="color:var(--red)">Slet program</button>
+  </section>
+
+  <!-- Fase-detalje (pas i en blok) -->
+  <section class="screen" id="s-phase">
+    <button class="back-btn mt8" onclick="go('program')">‹ Program</button>
+    <div class="eyebrow mt16">Fase / blok</div>
+    <input id="phaseName" class="edit-h1 mt4" oninput="editPhaseField('name',this.value)" placeholder="Fasenavn">
+    <input id="phaseDates" class="edit-sub mt8" oninput="editPhaseField('dates',this.value)" placeholder="Datoer (fx 4.–21. aug)">
+    <div class="eyebrow mt24">Pas i denne blok</div>
+    <div id="sessionList" class="mt4"></div>
+    <button class="btn btn-ghost mt16" onclick="addSession()">+ Tilføj pas</button>
+    <button class="btn btn-ghost mt12" onclick="deletePhase()" style="color:var(--red)">Slet blok</button>
+  </section>
+
+  <!-- Pas-detalje (øvelser) -->
+  <section class="screen" id="s-session">
+    <button class="back-btn mt8" onclick="go('phase')">‹ <span id="sessionPhaseLabel">Blok</span></button>
+    <div class="eyebrow mt16">Pas</div>
+    <input id="sessionName" class="edit-h1 mt4" oninput="editSessionField('name',this.value)" placeholder="Pas-navn">
+    <div id="exerciseList" class="mt16"></div>
+    <button class="btn btn-ghost mt16" onclick="addExerciseToSession()">+ Tilføj øvelse</button>
+    <button class="btn btn-ghost mt12" onclick="openReuseSheet()">📋 Genbrug fra andet program</button>
+  </section>
+
+  <!-- ============ PROGRAM: metode-valg + flows ============ -->
+  <section class="screen" id="s-programSetup">
+    <div class="eyebrow mt8">Træningsprogram</div>
+    <h1 class="mt4">Hvordan vil du lave dit program?</h1>
+    <p class="dim mt8" style="font-size:14px">Vælg en metode — du kan altid skifte senere.</p>
+
+    <button class="choice-card mt24" onclick="go('programAI')">
+      <div class="cc-ic">🤖</div>
+      <div class="cc-body"><h2>Lad AI lave det</h2><p>AI bygger et personligt program ud fra din sport, dit mål og dine løftetal — og justerer det undervejs.</p></div>
+      <span class="cc-arrow">›</span>
+      <span class="cc-tag">Anbefalet</span>
+    </button>
+
+    <button class="choice-card mt12" onclick="startSelfProgram()">
+      <div class="cc-ic">✏️</div>
+      <div class="cc-body"><h2>Byg selv</h2><p>Byg dine egne faser, pas og øvelser op fra bunden — fuld kontrol og periodisering.</p></div>
+      <span class="cc-arrow">›</span>
+    </button>
+
+    <button class="choice-card mt12" onclick="go('programImport')">
+      <div class="cc-ic">📄</div>
+      <div class="cc-body"><h2>Importér program</h2><p>Har du allerede et program som PDF? Upload det, så lægger vi det ind for dig.</p></div>
+      <span class="cc-arrow">›</span>
+    </button>
+  </section>
+
+  <!-- AI-flow -->
+  <section class="screen" id="s-programAI">
+    <button class="back-btn mt8" onclick="go('programSetup')">‹ Metode</button>
+    <div class="eyebrow mt16">🤖 AI-program</div>
+    <h1 class="mt4">Byg mit program</h1>
+    <p class="dim mt8" style="font-size:14px">Jo mere du udfylder, jo mere personligt bliver programmet. Coachen bygger hvert pas op om de rigtige hovedløft til dit mål.</p>
+
+    <div class="field mt20"><label>Programnavn</label><input id="aiName" type="text" placeholder="fx Styrke mod EM 2026"></div>
+
+    <div class="eyebrow mt28">🎯 Dit mål</div>
+    <div class="field"><label>Primært formål</label>
+      <div class="chips" id="aiGoal"><button class="sel">Maksimal styrke</button><button>Power / eksplosivitet</button><button>Muskelmasse</button><button>Generel form</button><button>Vægttab</button></div>
+    </div>
+    <div class="field"><label>Uger til målet</label><input id="aiWeeks" type="number" value="8" inputmode="numeric"></div>
+
+    <div class="eyebrow mt28">🏋️ Din træning</div>
+    <div class="field"><label>Erfaringsniveau</label>
+      <div class="chips" id="aiExp"><button>Begynder</button><button class="sel">Øvet</button><button>Elite</button></div>
+    </div>
+    <div class="field"><label>Træningsdage pr. uge</label>
+      <div class="chips" id="aiDays"><button>2</button><button class="sel">3</button><button>4</button><button>5</button><button>6</button></div>
+    </div>
+    <div class="field"><label>Længde pr. træning</label>
+      <div class="chips" id="aiLen"><button>30 min</button><button>45 min</button><button class="sel">60 min</button><button>75 min</button><button>90 min</button></div>
+    </div>
+    <div class="field"><label>Tilgængeligt udstyr (vælg flere)</label>
+      <div class="chips" id="aiEquip" data-multi><button class="sel">Fuldt gym</button><button>Håndvægte</button><button>Hjemme</button><button>Plyo-bokse</button></div>
+    </div>
+    <div class="field"><label>Kendte løftetal / 1RM (valgfrit)</label><input id="aiLifts" type="text" placeholder="fx squat 120 kg, bænk 90 kg, dødløft 150 kg"></div>
+
+    <div class="eyebrow mt28">🧩 Fokus & svagheder</div>
+    <div class="field"><label>Fokusområder — kropsdele (vælg flere)</label>
+      <div class="chips" id="aiFocus" data-multi><button>Ben</button><button>Ryg</button><button>Bryst</button><button>Skulder</button><button>Core</button><button>Power</button></div>
+    </div>
+    <div class="field"><label>Dine svagheder — kvaliteter (vælg flere)</label>
+      <div class="chips" id="aiWeak" data-multi><button>Styrke</button><button>Eksplosivitet</button><button>Kontrol</button><button>Mobilitet</button><button>Kondition</button><button>Teknik</button><button>Balance</button></div>
+    </div>
+
+    <div class="eyebrow mt28">✍️ Gør det personligt</div>
+    <div class="field"><label>Skader / hensyn (valgfrit)</label><input id="aiInjury" type="text" placeholder="fx ingen squats pga. lænd"></div>
+    <div class="field"><label>Dit ønske til programmet (valgfrit)</label>
+      <textarea id="aiWish" rows="3" placeholder="fx jeg vil kunne løbe 25 meter meget hurtigt — eller blive stærkere i benene"></textarea>
+      <div class="faint mt8" style="font-size:12px;line-height:1.5">🤖 Skriv frit hvad du gerne vil have ud af programmet — coachen målretter det efter dit ønske.</div>
+    </div>
+
+    <button class="btn btn-primary mt24" id="aiGenBtn" onclick="generateAI()">Generér program →</button>
+    <p class="faint mt12" style="font-size:12px;line-height:1.5">🤖 Programmet bygges af en AI-coach ud fra dine svar og øvelsesdatabasen. Du kan redigere alt bagefter.</p>
+  </section>
+
+  <!-- Import-flow -->
+  <section class="screen" id="s-programImport">
+    <button class="back-btn mt8" onclick="go('programSetup')">‹ Metode</button>
+    <div class="eyebrow mt16">📄 Importér</div>
+    <h1 class="mt4">Importér dit program</h1>
+    <p class="dim mt8" style="font-size:14px">Upload en PDF med dit eksisterende program.</p>
+
+    <label class="dropzone mt20" for="pdfFile">
+      <div class="dz-ic">📄</div>
+      <div style="font-weight:700;color:var(--txt)">Vælg PDF-fil</div>
+      <div style="font-size:12.5px">eller træk filen herind</div>
+    </label>
+    <input type="file" id="pdfFile" accept="application/pdf" style="display:none" onchange="onPdf(this)">
+
+    <div class="card mt16 hidden" id="pdfPicked">
+      <div class="row gap12">
+        <div style="font-size:26px">📄</div>
+        <div style="flex:1"><h3 id="pdfName">program.pdf</h3><div class="faint" style="font-size:12px" id="pdfSize">—</div></div>
+        <div class="pill" style="color:var(--green);border-color:rgba(74,222,128,.3)">Klar</div>
+      </div>
+      <button class="btn btn-primary mt16" id="pdfImportBtn" onclick="importProgram()">Importér program</button>
+    </div>
+
+    <p class="faint mt16" style="font-size:12px;line-height:1.5">Vi aflæser øvelser, sæt og vægte fra filen. Fuld automatisk aflæsning kommer snart — indtil da lægges filen ind som dit program.</p>
+  </section>
+
+  <!-- Byg selv-flow -->
+  <section class="screen" id="s-programBuild">
+    <button class="back-btn mt8" onclick="go('programSetup')">‹ Metode</button>
+    <div class="eyebrow mt16">✏️ Byg selv</div>
+    <h1 class="mt4">Byg dit program</h1>
+    <p class="dim mt8" style="font-size:14px">Tilføj træningsdage og øvelser. Vægte kan AI stadig hjælpe med senere.</p>
+
+    <div id="buildDays"></div>
+    <button class="btn btn-ghost mt16" onclick="addDay()">+ Tilføj træningsdag</button>
+    <button class="btn btn-primary mt12" onclick="finishBuild()">Gem program</button>
+  </section>
+
+  <!-- ============ WORKOUT (active) ============ -->
+  <section class="screen" id="s-workout">
+    <div class="row between mt8">
+      <button class="btn-sm btn-ghost" style="border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--txt)" onclick="go('home')">‹ Afslut</button>
+      <div class="pill">⏱️ 12:04</div>
+    </div>
+    <h1 class="mt16" id="workoutTitle">Træning</h1>
+    <div class="dim mt4" style="font-size:13.5px" id="workoutSub"></div>
+
+    <div class="bar mt20"><i id="woBar" style="width:0%;transition:width .4s"></i></div>
+    <div class="faint mt8" style="font-size:12px" id="woCount">0 af 0 sæt logget</div>
+
+    <div id="workoutBody"></div>
+
+    <button class="btn btn-primary mt24" onclick="openRPE()">Afslut træning</button>
+  </section>
+
+  <!-- ============ LOG ============ -->
+  <section class="screen" id="s-log">
+    <div class="eyebrow mt8">Belastning</div>
+    <h1 class="mt4">Din krop</h1>
+    <p class="dim mt8" style="font-size:14px">Estimeret ud fra al din træning — styrke, spring og fodbold — vægtet efter varighed og hvor hård du vurderede den (sRPE).</p>
+
+    <div class="card mt20" style="text-align:center;padding:24px 18px">
+      <div class="ring-wrap">
+        <svg width="190" height="190" viewBox="0 0 190 190" style="transform:rotate(-90deg)">
+          <circle cx="95" cy="95" r="82" fill="none" stroke="var(--bg-elev2)" stroke-width="14"/>
+          <circle cx="95" cy="95" r="82" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="515" stroke-dashoffset="93"/>
+        </svg>
+        <div class="ring-center"><div class="val" style="color:var(--green)">82</div><div class="lab">Readiness</div></div>
+      </div>
+      <div class="pill mt16" style="color:var(--green);border-color:rgba(74,222,128,.3)">Klar til tung træning</div>
+    </div>
+
+    <div class="eyebrow mt28">Recovery-data</div>
+    <div class="card mt12">
+      <div id="dsPrompt">
+        <div class="row gap12"><div style="font-size:22px">🔗</div>
+          <div><h3>Forbind en enhed</h3><p class="faint mt4" style="font-size:12.5px;line-height:1.55">Kobl WHOOP eller Apple Watch på for HRV, hvilepuls og søvn — så beregnes din readiness på mere end din egen vurdering.</p></div>
+        </div>
+        <button class="btn btn-ghost mt16" onclick="go('profile');setTimeout(()=>{document.getElementById('s-profile').scrollTop=300},80)">Forbind enhed →</button>
+      </div>
+      <div id="dsGrid" class="hidden">
+        <div class="row between"><h3>Fra din enhed</h3><span class="pill" style="color:var(--green);border-color:rgba(74,222,128,.3)">● Live</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+          <div class="metric"><div class="n">68<span class="faint" style="font-size:12px"> ms</span></div><div class="l">HRV</div><span class="src">WHOOP</span></div>
+          <div class="metric"><div class="n">48<span class="faint" style="font-size:12px"> bpm</span></div><div class="l">Hvilepuls</div><span class="src">WHOOP</span></div>
+          <div class="metric"><div class="n">7:42</div><div class="l">Søvn i nat</div><span class="src">WHOOP</span></div>
+          <div class="metric"><div class="n">82<span class="faint" style="font-size:12px"> %</span></div><div class="l">Recovery</div><span class="src">WHOOP</span></div>
+        </div>
+        <p class="faint mt12" style="font-size:12px;line-height:1.5">Disse data vægtes ind i din readiness sammen med træningsbelastning (sRPE) og A:C-ratio.</p>
+      </div>
+    </div>
+
+    <div class="row gap12 mt16">
+      <div class="metric"><div class="n">1420</div><div class="l">Akut belastning (7d)</div></div>
+      <div class="metric"><div class="n">1095</div><div class="l">Kronisk (28d snit)</div></div>
+    </div>
+    <div class="card mt16">
+      <div class="row between"><h3>Acute:Chronic ratio</h3><div class="pill" style="color:var(--amber)">1.30 · optimal</div></div>
+      <div style="height:70px;display:flex;align-items:flex-end;gap:5px;margin-top:16px">
+        <i style="flex:1;background:var(--bg-elev2);border-radius:4px;height:40%"></i>
+        <i style="flex:1;background:var(--bg-elev2);border-radius:4px;height:55%"></i>
+        <i style="flex:1;background:var(--bg-elev2);border-radius:4px;height:35%"></i>
+        <i style="flex:1;background:var(--bg-elev2);border-radius:4px;height:70%"></i>
+        <i style="flex:1;background:var(--accent);border-radius:4px;height:85%"></i>
+        <i style="flex:1;background:var(--accent);border-radius:4px;height:60%"></i>
+        <i style="flex:1;background:var(--green);border-radius:4px;height:78%"></i>
+      </div>
+      <p class="faint mt12" style="font-size:12px;line-height:1.5">Sweet spot 0.8–1.5. Du bygger fitness uden at overbelaste — coachen holder dig her frem mod skarphedsfasen.</p>
+    </div>
+
+    <div class="eyebrow mt28">Seneste træninger</div>
+    <div class="card mt12">
+      <div class="logrow"><div class="ic">🏋️</div><div style="flex:1"><h3>Pas B · Overkrop</h3><div class="faint" style="font-size:12px">Fre · 48 min</div></div><div style="text-align:right"><div style="font-weight:800">410</div><div class="faint" style="font-size:11px">sRPE 7</div></div></div>
+      <div class="logrow"><div class="ic">🤸</div><div style="flex:1"><h3>Holdtræning · spring</h3><div class="faint" style="font-size:12px">Tor · 90 min</div></div><div style="text-align:right"><div style="font-weight:800">340</div><div class="faint" style="font-size:11px">sRPE 6</div></div></div>
+      <div class="logrow"><div class="ic">⚽️</div><div style="flex:1"><h3>Fodbold</h3><div class="faint" style="font-size:12px">Ons · 75 min</div></div><div style="text-align:right"><div style="font-weight:800">300</div><div class="faint" style="font-size:11px">sRPE 5</div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="screen" id="s-profile">
+    <div class="row gap16 mt8" style="align-items:center">
+      <div id="pfAvatar" style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#C6FF43,#4ADE80);display:flex;align-items:center;justify-content:center;color:#0B0D10;font-weight:800;font-size:24px">N</div>
+      <div><h1 style="font-size:24px" id="pfName">Noah</h1><div class="dim" style="font-size:13px" id="pfMeta">TeamGym · Øvet · 78 kg</div></div>
+    </div>
+
+    <div class="row gap12 mt24">
+      <div class="metric"><div class="n">24</div><div class="l">Træninger loggget</div></div>
+      <div class="metric"><div class="n">61</div><div class="l">Dage til mål</div></div>
+      <div class="metric"><div class="n">🔥 9</div><div class="l">Streak (dage)</div></div>
+    </div>
+
+    <div class="eyebrow mt28">Enheder & data</div>
+    <div class="card mt12" style="padding:6px 0">
+      <div class="logrow" style="padding:14px 18px">
+        <div class="ic">🔴</div>
+        <div style="flex:1"><h3>WHOOP</h3><div class="faint" style="font-size:12px">HRV · recovery · søvn · anstrengelse</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="connectDevice('whoop',this)">Forbind</button>
+      </div>
+      <div class="logrow" style="padding:14px 18px">
+        <div class="ic">⌚️</div>
+        <div style="flex:1"><h3>Apple Watch</h3><div class="faint" style="font-size:12px">Via Apple Health · puls · HRV · søvn</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="connectDevice('apple',this)">Forbind</button>
+      </div>
+      <div class="logrow" style="padding:14px 18px;border:none;opacity:.45">
+        <div class="ic">⌚</div>
+        <div style="flex:1"><h3>Garmin · Polar · Oura</h3><div class="faint" style="font-size:12px">Flere integrationer på vej</div></div>
+        <span class="pill">Snart</span>
+      </div>
+    </div>
+
+    <div class="eyebrow mt28">Under træning</div>
+    <div class="card mt12">
+      <div class="row between">
+        <div class="row gap12"><div class="ic" style="width:42px;height:42px;border-radius:12px;background:var(--bg-elev2);display:flex;align-items:center;justify-content:center;font-size:20px">⏱️</div>
+          <div><h3>Hvile-timer mellem sæt</h3><div class="faint" style="font-size:12px">AI foreslår tid pr. øvelse</div></div>
+        </div>
+        <div class="switch on" id="swRest" onclick="toggleRestSetting()"><i></i></div>
+      </div>
+    </div>
+
+    <div class="eyebrow mt28">Indstillinger</div>
+    <div class="card mt12" style="padding:6px 0">
+      <div class="logrow" style="padding:15px 18px"><div class="ic">🎯</div><div style="flex:1"><h3>Mål & konkurrence</h3></div><span class="faint">›</span></div>
+      <div class="logrow" style="padding:15px 18px"><div class="ic">🏋️</div><div style="flex:1"><h3>1RM & arbejdsvægte</h3></div><span class="faint">›</span></div>
+      <div class="logrow" style="padding:15px 18px"><div class="ic">🤖</div><div style="flex:1"><h3>AI-coach præferencer</h3></div><span class="faint">›</span></div>
+      <div class="logrow" style="padding:15px 18px"><div class="ic">😴</div><div style="flex:1"><h3>Søvn & restitution</h3></div><span class="faint">›</span></div>
+      <div class="logrow" style="padding:15px 18px;border:none"><div class="ic">🔔</div><div style="flex:1"><h3>Notifikationer</h3></div><span class="faint">›</span></div>
+    </div>
+    <button class="btn btn-ghost mt16" onclick="go('onboard');resetOb()">Se onboarding igen</button>
+    <button class="btn btn-ghost mt12" onclick="logout()" style="color:var(--red)">Log ud</button>
+  </section>
+
+  <!-- ============ TAB BAR ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-tab="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9"/></svg>Hjem
+    </button>
+    <button class="tab" data-tab="program" onclick="openProgram()">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Program
+    </button>
+    <button class="tab fab" onclick="openWorkout()">
+      <div class="fabc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+    </button>
+    <button class="tab" data-tab="log" onclick="go('log')">
+      <svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Belastning
+    </button>
+    <button class="tab" data-tab="profile" onclick="go('profile')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil
+    </button>
+  </nav>
+
+  <!-- ============ RPE SHEET ============ -->
+  <div class="sheet-scrim" id="scrim" onclick="closeSheet()"></div>
+  <div class="sheet" id="rpeSheet">
+    <div class="grabber"></div>
+    <div class="eyebrow">Belastning · afslut træning</div>
+    <h2 class="mt8">Hvor hård var træningen?</h2>
+    <p class="dim mt8" style="font-size:13.5px">Din vurdering (RPE 0-10) ganges med varigheden og føder din readiness. Vi spørger efter <b>hver</b> træning — også fodbold og spring.</p>
+    <div class="rpe-scale" id="rpeScale"></div>
+    <div class="row between mt12"><span class="faint" style="font-size:11px">Meget let</span><span class="faint" style="font-size:11px">Maksimal</span></div>
+    <div class="card mt16" id="rpeSummary" style="background:var(--bg-elev2)">
+      <div class="row between"><span class="dim" style="font-size:13px">Varighed</span><b>55 min</b></div>
+      <div class="row between mt8"><span class="dim" style="font-size:13px">sRPE-belastning</span><b id="rpeLoad" class="accent">—</b></div>
+    </div>
+    <button class="btn btn-primary mt16" onclick="finishWorkout()">Gem træning</button>
+  </div>
+
+  <!-- ============ GENBRUG SHEET ============ -->
+  <div class="sheet-scrim" id="scrimReuse" onclick="closeReuse()"></div>
+  <div class="sheet" id="reuseSheet" style="max-height:82%;overflow-y:auto">
+    <div class="grabber"></div>
+    <div class="eyebrow">Genbrug</div>
+    <h2 class="mt8">Kopiér fra et andet program</h2>
+    <p class="dim mt8" style="font-size:13.5px">Tryk på en øvelse for at tilføje den, eller kopiér et helt pas ind i det aktuelle pas.</p>
+    <div id="reuseBody" class="mt8"></div>
+  </div>
+
+  <!-- ============ REST TIMER ============ -->
+  <div class="rest-timer" id="restTimer">
+    <div class="row between">
+      <div>
+        <div class="eyebrow" style="color:var(--accent)">🤖 Anbefalet hvile</div>
+        <div class="faint mt4" id="restEx" style="font-size:12.5px">Trap bar dødløft · sæt 1</div>
+      </div>
+      <button class="btn-sm btn-ghost" style="border-radius:12px;cursor:pointer" onclick="skipRest()">Spring over</button>
+    </div>
+    <div class="row between mt12" style="align-items:center">
+      <button class="rest-adj" onclick="adjRest(-15)">−15s</button>
+      <div id="restTime" class="accent">2:30</div>
+      <button class="rest-adj" onclick="adjRest(15)">+15s</button>
+    </div>
+    <div class="bar mt16"><i id="restBar" style="width:100%;transition:width 1s linear"></i></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  // ---------- Clock ----------
+  function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+  tick();setInterval(tick,10000);
+
+  // ---------- Navigation ----------
+  const screens=['auth','onboard','home','programs','program','programSetup','programAI','programImport','programBuild','phase','session','workout','log','profile'];
+  const noTabs=['auth','onboard','workout'];
+  const tabFor={programs:'program',program:'program',programSetup:'program',programAI:'program',programImport:'program',programBuild:'program',phase:'program',session:'program'};
+  function go(name){
+    if(name!=='workout')skipRest();
+    if(typeof hideSuggest==='function')hideSuggest();
+    screens.forEach(s=>document.getElementById('s-'+s).classList.toggle('active',s===name));
+    const activeTab=tabFor[name]||name;
+    document.querySelectorAll('.tab[data-tab]').forEach(t=>t.classList.toggle('active',t.dataset.tab===activeTab));
+    document.getElementById('tabbar').style.display = noTabs.includes(name)?'none':'flex';
+    document.getElementById('s-'+name).scrollTop=0;
+    if(typeof onEnterScreen==='function')onEnterScreen(name);
+  }
+  function openProgram(){go('programs');}
+  function onEnterScreen(name){
+    if(name==='programAI'&&typeof fillAiContext==='function')fillAiContext();
+    if(name==='home'&&typeof renderTodayWorkout==='function'){renderTodayWorkout();renderGoalCard();}
+  }
+  let curWorkout=null;
+  function pickTodaySession(){
+    const prog=programs[0]; if(!prog)return null;
+    const phases=[...prog.phases].sort((a,b)=>(b.status==='now'?1:0)-(a.status==='now'?1:0));
+    for(const ph of phases){ const s=ph.sessions.find(x=>x.exercises.length); if(s)return {program:prog,phase:ph,session:s}; }
+    return null;
+  }
+  function openWorkout(sessionId){
+    let w=null;
+    if(sessionId){ for(const prog of programs){ for(const ph of prog.phases){ const s=ph.sessions.find(x=>x.id===sessionId); if(s){w={program:prog,phase:ph,session:s};break;} } if(w)break; } }
+    if(!w) w=pickTodaySession();
+    if(!w){ toast('Opret et program først'); go('programs'); return; }
+    curWorkout=w; renderWorkout(); go('workout');
+  }
+  function setsCount(e){ const n=parseInt(e.sets,10); return (n>0&&n<=12)?n:3; }
+  function restForExercise(name){ const n=(name||'').toLowerCase(); if(/squat|deadlift|dødløft|bench|bænk|press|pres|clean|row|pull-up|hip thrust|lunge/.test(n))return 150; if(/curl|raise|extension|fly|plank|crunch|calf|face pull|lateral|pushdown/.test(n))return 75; return 100; }
+  function renderWorkout(){
+    const w=curWorkout; if(!w)return;
+    document.getElementById('workoutTitle').textContent=w.session.name;
+    document.getElementById('workoutSub').textContent=w.program.title+' · '+w.phase.name;
+    const body=document.getElementById('workoutBody');
+    body.innerHTML=w.session.exercises.map(e=>{
+      const n=setsCount(e);
+      const target=[e.sets&&e.reps?(e.sets+'×'+e.reps):'', e.load, e.lastKg?('sidst '+e.lastKg+' kg'):''].filter(Boolean).join(' · ');
+      let rows='';
+      for(let i=1;i<=n;i++){
+        rows+='<div class="setrow js-set"><span class="sn">'+i+'</span>'
+          +'<div class="kgbox"><div class="t">Mål</div><div class="k" style="font-size:13px">'+escapeHtml(e.load||'—')+'</div></div>'
+          +'<div class="kgbox"><div class="t">Din vægt</div><input class="kginput" data-ex="'+e.id+'" inputmode="numeric" placeholder="'+(e.lastKg||'kg')+'"></div>'
+          +'<div class="chk" onclick="toggleSet(this)">✓</div></div>';
+      }
+      return '<div class="ex"><div class="ex-head"><div><h2>'+escapeHtml(e.name)+'</h2>'
+        +'<div class="dim mt4" style="font-size:13px">'+escapeHtml(target)+(e.equipment?' · '+escapeHtml(e.equipment):'')+'</div></div></div>'
+        +'<div style="margin-top:6px"><div class="setrow" style="border:none"><span class="sn"></span>'
+        +'<div class="faint" style="font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:center">Mål</div>'
+        +'<div class="faint" style="font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:center">Din vægt</div><div></div></div>'
+        +rows+'</div></div>';
+    }).join('') || '<p class="faint mt16" style="font-size:13px">Dette pas har ingen øvelser endnu.</p>';
+    updateWoProgress();
+  }
+
+  // ---------- Onboarding ----------
+  let obCur=0; const obTotal=4;
+  function obStep(dir){
+    const next=obCur+dir;
+    if(next<0)return;
+    if(next>=obTotal){finishOnboarding();return;}
+    obCur=next;
+    document.querySelectorAll('.ob-step').forEach(el=>el.classList.toggle('hidden',+el.dataset.step!==obCur));
+    document.querySelectorAll('#obProg i').forEach((el,i)=>el.classList.toggle('on',i<=obCur));
+    document.getElementById('obBack').classList.toggle('hidden',obCur===0);
+    document.getElementById('obNext').textContent = obCur===obTotal-1 ? 'Opret konto' : 'Fortsæt';
+    document.getElementById('s-onboard').scrollTop=0;
+  }
+  function resetOb(){obCur=0;document.querySelectorAll('.ob-step').forEach(el=>el.classList.toggle('hidden',+el.dataset.step!==0));document.querySelectorAll('#obProg i').forEach((el,i)=>el.classList.toggle('on',i===0));document.getElementById('obBack').classList.add('hidden');document.getElementById('obNext').textContent='Fortsæt';}
+  // chip toggles in onboarding
+  document.querySelectorAll('#s-onboard .chips').forEach(group=>{
+    group.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;
+      const multi = group.previousElementSibling && /Anden|udstyr/i.test(group.previousElementSibling.textContent||'');
+      if(multi){e.target.classList.toggle('sel');}
+      else{group.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));e.target.classList.add('sel');}
+      if(group.id==='obGoalChips'){const g=document.getElementById('obGoal');if(g)g.value=e.target.classList.contains('sel')?e.target.textContent:'';}
+    });
+  });
+
+  // ---------- Søgbar sportsgren i onboarding ----------
+  const SPORTS=['Fodbold','Håndbold','Basketball','Volleyball','Beachvolley','Tennis','Badminton','Bordtennis','Squash','Padel','Svømning','Vandpolo','Udspring','Løb','Maratonløb','Sprint','Orienteringsløb','Triatlon','Duathlon','Cykling','Landevejscykling','Mountainbike','BMX','Banecykling','Atletik','Gymnastik','TeamGym','Rytmisk gymnastik','Spring & trampolin','Parkour','CrossFit','Vægtløftning','Styrkeløft','Bodybuilding','Fitness','Roning','Kajak','Kano','Sejlsport','Surfing','Windsurfing','Kitesurfing','SUP','Dykning','Golf','Ishockey','Skøjteløb','Kunstskøjteløb','Curling','Alpint ski','Langrend','Snowboard','Boksning','Kickboxing','Muay Thai','Taekwondo','Karate','Judo','Brydning','MMA','Fægtning','Rugby','Amerikansk fodbold','Cricket','Baseball','Softball','Floorball','Landhockey','Dans','Ballet','Ridning','Motorsport','Gokart','Klatring','Bouldering','Skateboard','Rulleskøjter','Skydning','Bueskydning','Bowling','Petanque','E-sport','Anden sport'];
+  let sportMatches=[];
+  function onSportSearch(){
+    const inp=document.getElementById('obSport'); if(!inp)return;
+    const q=inp.value.trim().toLowerCase();
+    const list=document.getElementById('obSportList');
+    let m = q ? SPORTS.filter(s=>s.toLowerCase().includes(q)) : SPORTS;
+    m=m.slice(0,8); sportMatches=m;
+    if(!m.length){hideSportList();return;}
+    list.innerHTML=m.map((s,i)=>'<button type="button" data-i="'+i+'">'+escapeHtml(s)+'</button>').join('');
+    list.classList.remove('hidden');
+  }
+  function hideSportList(){const l=document.getElementById('obSportList');if(l)l.classList.add('hidden');}
+  (function(){const l=document.getElementById('obSportList'); if(l)l.addEventListener('mousedown',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;ev.preventDefault();const inp=document.getElementById('obSport');if(inp)inp.value=sportMatches[+b.dataset.i];hideSportList();});})();
+
+  // ---------- Workout: kg logging + progression ----------
+  function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+  function updateWoProgress(){
+    const total=document.querySelectorAll('#workoutBody .js-set').length;
+    const done=document.querySelectorAll('#workoutBody .js-set.done').length;
+    document.getElementById('woBar').style.width=(total?done/total*100:0)+'%';
+    document.getElementById('woCount').textContent=done+' af '+total+' sæt logget';
+  }
+  function toggleSet(el){
+    const row=el.closest('.setrow');
+    const nowDone=!row.classList.contains('done');
+    row.classList.toggle('done');updateWoProgress();
+    if(nowDone && restTimerEnabled){
+      const ex=row.closest('.ex').querySelector('h2').textContent.trim();
+      const setNo=row.querySelector('.sn').textContent.trim();
+      startRest(ex,setNo);
+    }
+  }
+
+  // ---------- Rest timer (per-exercise AI recommendation) ----------
+  let restTimerEnabled=true, restInt=null, restLeft=0, restTotal=0;
+  const restMap={'Trap bar dødløft':150,'Sled push (tung)':120,'Bulgarian split squat':90,'Hip thrust':105};
+  function toggleRestSetting(){
+    restTimerEnabled=!restTimerEnabled;
+    document.getElementById('swRest').classList.toggle('on',restTimerEnabled);
+    if(!restTimerEnabled)skipRest();
+    toast(restTimerEnabled?'Hvile-timer slået til':'Hvile-timer slået fra');
+  }
+  function fmtT(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+  function renderRest(){
+    document.getElementById('restTime').textContent=fmtT(restLeft);
+    document.getElementById('restBar').style.width=(restTotal?Math.max(0,restLeft)/restTotal*100:0)+'%';
+  }
+  function startRest(ex,setNo){
+    const t=document.getElementById('restTimer');
+    restTotal=restLeft=(restMap[ex]||restForExercise(ex));
+    document.getElementById('restEx').textContent=ex+' · sæt '+setNo;
+    t.classList.remove('done');
+    const tt=document.getElementById('restTime');tt.classList.add('accent');
+    renderRest();t.classList.add('show');
+    clearInterval(restInt);
+    restInt=setInterval(()=>{restLeft--;renderRest();if(restLeft<=0)restDone();},1000);
+  }
+  function adjRest(d){restLeft=Math.max(5,restLeft+d);if(restLeft>restTotal)restTotal=restLeft;renderRest();document.getElementById('restTimer').classList.remove('done');}
+  function skipRest(){clearInterval(restInt);const t=document.getElementById('restTimer');if(t)t.classList.remove('show');}
+  function restDone(){
+    clearInterval(restInt);
+    const t=document.getElementById('restTimer');t.classList.add('done');
+    const tt=document.getElementById('restTime');tt.textContent='Klar 💪';tt.classList.remove('accent');
+    document.getElementById('restBar').style.width='100%';
+    if(navigator.vibrate)navigator.vibrate([80,40,80]);
+    try{beep();}catch(e){}
+    setTimeout(skipRest,2600);
+  }
+  function beep(){const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.22,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5);}
+  function onKg(input){
+    const rec=+input.dataset.rec; const val=parseFloat(input.value);
+    const adj=document.getElementById('adj1');
+    if(isNaN(val)){adj.innerHTML='<span>🤖</span><span class="dim">Indtast din vægt — så justerer coachen næste træning.</span>';return;}
+    let msg,icon,color;
+    const diff=val-rec;
+    if(diff>=5){icon='📈';color='var(--green)';msg='Stærkt! Du slog anbefalingen med '+diff+' kg. <b>Næste træning: +5 kg</b> og RIR holdes på 2.';}
+    else if(diff<=-5){icon='📉';color='var(--amber)';msg='Noteret — '+Math.abs(diff)+' kg under. Coachen <b>holder vægten</b> næste gang og tjekker din readiness.';}
+    else{icon='✅';color='var(--accent)';msg='På sporet. Progression fortsætter — <b>+2,5 kg</b> når du rammer RIR 2 rent.';}
+    adj.style.borderColor=color;
+    adj.innerHTML='<span>'+icon+'</span><span class="dim" style="line-height:1.45">'+msg+'</span>';
+  }
+
+  // ---------- RPE sheet ----------
+  let rpeVal=null;
+  const rpeColors=['#4ADE80','#4ADE80','#86efac','#bef264','#C6FF43','#FBBF24','#FBBF24','#fb923c','#F87171','#F87171','#ef4444'];
+  (function buildRPE(){const sc=document.getElementById('rpeScale');for(let i=0;i<=10;i++){const b=document.createElement('button');b.textContent=i;b.onclick=()=>selRPE(i,b);sc.appendChild(b);}})();
+  function selRPE(i,btn){
+    rpeVal=i;
+    document.querySelectorAll('#rpeScale button').forEach(b=>{b.classList.remove('sel');b.style.background='';});
+    btn.classList.add('sel');btn.style.background=rpeColors[i];
+    document.getElementById('rpeLoad').textContent=(i*55)+' au';
+  }
+  function openRPE(){skipRest();document.getElementById('scrim').classList.add('open');document.getElementById('rpeSheet').classList.add('open');}
+  function closeSheet(){document.getElementById('scrim').classList.remove('open');document.getElementById('rpeSheet').classList.remove('open');}
+  function finishWorkout(){
+    if(rpeVal===null){toast('Vælg hvor hård træningen var');return;}
+    // Gem loggede vægte tilbage på øvelserne (progressiv overload) og persistér.
+    if(curWorkout){
+      curWorkout.session.exercises.forEach(e=>{
+        const vals=[...document.querySelectorAll('#workoutBody .kginput[data-ex="'+e.id+'"]')].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v));
+        if(vals.length)e.lastKg=Math.max(...vals);
+      });
+      scheduleSave();
+    }
+    closeSheet();go('home');
+    setTimeout(()=>toast('Træning gemt · readiness opdateret'),350);
+    rpeVal=null;document.querySelectorAll('#rpeScale button').forEach(b=>{b.classList.remove('sel');b.style.background='';});
+    document.getElementById('rpeLoad').textContent='—';
+    curWorkout=null;
+  }
+
+  // ---------- Wearables (WHOOP / Apple Watch) ----------
+  const devState={whoop:false,apple:false};
+  function connectDevice(key,btn){
+    devState[key]=!devState[key];
+    const on=devState[key];
+    btn.textContent=on?'✓ Forbundet':'Forbind';
+    btn.classList.toggle('btn-primary',on);
+    btn.classList.toggle('btn-ghost',!on);
+    updateDataSources();
+    const names={whoop:'WHOOP',apple:'Apple Watch'};
+    toast(on?names[key]+' forbundet':names[key]+' afbrudt');
+  }
+  function updateDataSources(){
+    const connected=devState.whoop||devState.apple;
+    document.getElementById('dsPrompt').classList.toggle('hidden',connected);
+    document.getElementById('dsGrid').classList.toggle('hidden',!connected);
+    const src=devState.whoop?'WHOOP':'Apple Watch';
+    document.querySelectorAll('#dsGrid .src').forEach(e=>e.textContent=src);
+  }
+
+  // ---------- API-klient + auth ----------
+  let authToken=localStorage.getItem('peak_token');
+  let currentUser=null, currentProfile=null;
+
+  async function api(path,{method='GET',body}={}){
+    const headers={'Content-Type':'application/json'};
+    if(authToken)headers.Authorization='Bearer '+authToken;
+    let res;
+    try{
+      res=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined});
+    }catch(e){
+      throw new Error('Kan ikke nå serveren. Kør backend (npm start) og åbn appen på http://localhost:4600');
+    }
+    let data=null; try{data=await res.json();}catch(e){}
+    if(!res.ok)throw new Error((data&&data.error)||('Serverfejl ('+res.status+')'));
+    return data;
+  }
+  function setSession(token,user){authToken=token;currentUser=user;localStorage.setItem('peak_token',token);}
+  function authMode(m){
+    document.querySelectorAll('#authSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    document.getElementById('formLogin').classList.toggle('hidden',m!=='login');
+    document.getElementById('formSignup').classList.toggle('hidden',m!=='signup');
+    document.getElementById('liErr').textContent='';document.getElementById('suErr').textContent='';
+  }
+  async function doSignup(e){
+    e.preventDefault();
+    const btn=document.getElementById('suBtn'),err=document.getElementById('suErr');
+    err.textContent='';btn.disabled=true;btn.textContent='Opretter…';
+    try{
+      const r=await api('/api/auth/signup',{method:'POST',body:{
+        email:document.getElementById('suEmail').value,
+        username:document.getElementById('suUser').value,
+        password:document.getElementById('suPw').value}});
+      setSession(r.token,r.user);prefillOnboarding(r.user);updateHeaders();
+      go('onboard');
+    }catch(ex){err.textContent=ex.message;}
+    btn.disabled=false;btn.textContent='Opret konto';return false;
+  }
+  async function doLogin(e){
+    e.preventDefault();
+    const btn=document.getElementById('liBtn'),err=document.getElementById('liErr');
+    err.textContent='';btn.disabled=true;btn.textContent='Logger ind…';
+    try{
+      const r=await api('/api/auth/login',{method:'POST',body:{
+        identifier:document.getElementById('liId').value,
+        password:document.getElementById('liPw').value}});
+      setSession(r.token,r.user);
+      const me=await api('/api/me');currentProfile=me.profile;updateHeaders();loadProgramFromProfile();
+      if(me.profile){go('home');}else{prefillOnboarding(r.user);go('onboard');}
+    }catch(ex){err.textContent=ex.message;}
+    btn.disabled=false;btn.textContent='Log ind';return false;
+  }
+  function logout(){
+    authToken=null;currentUser=null;currentProfile=null;localStorage.removeItem('peak_token');
+    document.getElementById('liPw').value='';document.getElementById('suPw').value='';
+    authMode('login');go('auth');
+  }
+  function prefillOnboarding(user){const n=document.getElementById('obName');if(n&&user)n.value=user.username;}
+  function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+  function updateHeaders(){
+    const name=(currentProfile&&currentProfile.name)||(currentUser&&currentUser.username)||'Atlet';
+    const initial=(name||'?').trim().charAt(0).toUpperCase();
+    setText('homeName',name);setText('pfName',name);
+    setText('homeAvatar',initial);setText('pfAvatar',initial);
+    if(currentProfile){
+      const bits=[currentProfile.sport,currentProfile.weight?currentProfile.weight+' kg':null].filter(Boolean);
+      if(bits.length)setText('pfMeta',bits.join(' · '));
+    }
+  }
+  function collectOnboarding(){
+    const v=id=>{const el=document.getElementById(id);return el?el.value:null;};
+    return {
+      name:v('obName'),age:+v('obAge')||null,weight:+v('obWeight')||null,
+      sport:(v('obSport')||'').trim()||null, goal:(v('obGoal')||'').trim()||null, goalDate:v('obDate')||null,
+      savedAt:new Date().toISOString()
+    };
+  }
+  async function finishOnboarding(){
+    // Flet onboarding-data ind i profilen — bevar eksisterende programmer m.m.
+    await persistProfilePatch(collectOnboarding());
+    updateHeaders();go('home');
+    setTimeout(()=>toast('Konto oprettet · velkommen! 🎉'),350);
+  }
+  async function init(){
+    if(authToken){
+      try{
+        const me=await api('/api/me');
+        currentUser=me.user;currentProfile=me.profile;updateHeaders();loadProgramFromProfile();
+        if(me.profile){go('home');return;}
+        prefillOnboarding(me.user);go('onboard');return;
+      }catch(e){localStorage.removeItem('peak_token');authToken=null;}
+    }
+    go('auth');
+  }
+  // ---------- Træningsprogram: metode (selv / AI / importér) ----------
+  let programMethod=null, importedFileName=null, builtDays=[];
+  let programs=[], program=null, curProgramId=null, curPhaseId=null, curSessionId=null, saveTimer=null;
+  const ARROW='<span class="faint" style="font-size:20px;align-self:center">›</span>';
+
+  function uid(){return 'id'+Math.random().toString(36).slice(2,9);}
+  function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function escapeAttr(s){return escapeHtml(s);}
+
+  async function persistProfilePatch(patch){
+    currentProfile=Object.assign({},currentProfile||{},patch);
+    try{await api('/api/profile',{method:'PUT',body:currentProfile});}catch(e){toast('Kunne ikke gemme');}
+  }
+  function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistProfilePatch({programs}),500);}
+
+  function newProgram(method,obj){
+    const prog=Object.assign({title:'Nyt program',phases:[]},obj||{});
+    prog.id=prog.id||uid(); prog.method=method; prog.createdAt=prog.createdAt||Date.now();
+    programs.unshift(prog);
+    program=prog; curProgramId=prog.id; curPhaseId=null; curSessionId=null;
+    return prog;
+  }
+  function loadProgramFromProfile(){
+    const p=currentProfile||{};
+    if(Array.isArray(p.programs)) programs=p.programs;
+    else if(p.program){ const one=p.program; one.id=one.id||uid(); one.method=p.programMethod||'self'; one.createdAt=one.createdAt||Date.now(); programs=[one]; }
+    else if(p.builtDays&&p.builtDays.length){ programs=[{id:uid(),title:'Mit program',method:'self',createdAt:Date.now(),phases:[{id:uid(),name:'Blok 1',dates:'',note:'',status:'now',sessions:p.builtDays.map(d=>({id:uid(),name:d.name||'Pas',exercises:(d.exercises||[]).map(e=>({id:uid(),name:e.name||'',equipment:e.equipment||'',sets:e.sets||'',reps:e.reps||'',load:''}))}))}]}]; }
+    else programs=[];
+    program=null; curProgramId=null;
+    renderLibrary();
+    renderTodayWorkout();
+    renderGoalCard();
+  }
+  function renderLibrary(){
+    const el=document.getElementById('programList');if(!el)return;
+    if(!programs.length){el.innerHTML='<p class="faint" style="font-size:13px">Ingen programmer endnu. Tryk “+ Nyt program” for at starte.</p>';return;}
+    const labels={ai:'🤖 AI',import:'📄 Import',self:'✏️ Selv'};
+    el.innerHTML=programs.map(p=>{
+      const sessN=(p.phases||[]).reduce((a,ph)=>a+ph.sessions.length,0);
+      return '<button class="row-card" style="align-items:flex-start" onclick="openProgramById(\''+p.id+'\')">'
+        +'<div style="flex:1"><h3>'+escapeHtml(p.title||'Program')+'</h3>'
+        +'<div class="faint mt4" style="font-size:12px">'+(labels[p.method]||'')+' · '+(p.phases||[]).length+' faser · '+sessN+' pas</div></div>'+ARROW+'</button>';
+    }).join('');
+  }
+  function renderTodayWorkout(){
+    const el=document.getElementById('todayWorkout');if(!el)return;
+    const week=document.getElementById('weekPlan');
+    if(!programs.length){
+      if(week)week.classList.add('hidden');
+      el.innerHTML='<div class="card"><div class="row gap12"><div style="font-size:22px">📋</div>'
+        +'<div style="flex:1"><h3>Intet program endnu</h3><p class="faint mt4" style="font-size:12.5px;line-height:1.5">Opret et træningsprogram, så viser vi din daglige træning her.</p></div></div>'
+        +'<button class="btn btn-primary mt16" onclick="openProgram()">Opret program →</button></div>';
+      return;
+    }
+    if(week)week.classList.remove('hidden');
+    const prog=programs[0];
+    let sess=null, phaseName='';
+    for(const ph of prog.phases){ const s=ph.sessions.find(x=>x.exercises.length); if(s){sess=s;phaseName=ph.name;break;} }
+    if(!sess){
+      el.innerHTML='<div class="card"><div class="row gap12"><div style="font-size:22px">🏗️</div>'
+        +'<div style="flex:1"><h3>'+escapeHtml(prog.title||'Program')+'</h3><p class="faint mt4" style="font-size:12.5px;line-height:1.5">Dit program har ingen øvelser endnu. Byg det færdigt for at træne.</p></div></div>'
+        +'<button class="btn btn-ghost mt16" onclick="openProgramById(\''+prog.id+'\')">Åbn program →</button></div>';
+      return;
+    }
+    const exs=sess.exercises.slice(0,3).map(e=>'<span class="pill">'+escapeHtml(e.name)+'</span>').join('');
+    el.innerHTML='<div class="card" style="padding:0;overflow:hidden"><div style="padding:18px">'
+      +'<div class="row between"><div><h2>'+escapeHtml(sess.name)+'</h2><div class="dim mt4" style="font-size:13px">'+escapeHtml(prog.title||'Program')+' · '+escapeHtml(phaseName)+'</div></div>'
+      +'<div class="pill">🏋️ '+sess.exercises.length+' øvelser</div></div>'
+      +(exs?'<div class="row gap8 mt16" style="flex-wrap:wrap">'+exs+'</div>':'')+'</div>'
+      +'<button class="btn btn-primary" style="border-radius:0" onclick="openWorkout(\''+sess.id+'\')">Start træning →</button></div>';
+  }
+  function renderGoalCard(){
+    const el=document.getElementById('goalCard'); if(!el)return;
+    const p=currentProfile||{};
+    const goal=(p.goal||'').trim();
+    const prog=programs[0];
+    let curPhase=null, phaseIdx=0, total=0;
+    if(prog && prog.phases.length){ total=prog.phases.length; let i=prog.phases.findIndex(ph=>ph.status==='now'); if(i<0)i=0; phaseIdx=i; curPhase=prog.phases[i]; }
+    let days=null, dateStr='';
+    if(p.goalDate){ const d=new Date(p.goalDate); if(!isNaN(d.getTime())){ const t=new Date(); t.setHours(0,0,0,0); days=Math.round((d-t)/86400000); dateStr=d.toLocaleDateString('da-DK',{day:'numeric',month:'long'}); } }
+    const eyebrow='<div class="eyebrow">'+(goal?('Mål · '+escapeHtml(goal.split(' — ')[0])):'Dit mål')+'</div>';
+    const pill=curPhase?curPhase.name:(prog?prog.title:'');
+    const pillHtml=pill?'<div class="pill" style="color:var(--accent);border-color:rgba(198,255,67,.3)">'+escapeHtml(pill)+'</div>':'';
+    let inner='';
+    if(days!==null && days>=0){
+      inner='<div class="row gap16 mt12" style="align-items:baseline"><div style="font-size:44px;font-weight:800;letter-spacing:-2px" class="accent">'+days+'</div>'
+        +'<div style="line-height:1.2"><div style="font-weight:700">'+(days===0?'Måldag i dag! 🎯':'dage til dit mål')+'</div>'
+        +'<div class="faint" style="font-size:12.5px">'+escapeHtml(dateStr)+(curPhase?' · '+escapeHtml(curPhase.name):'')+'</div></div></div>';
+      if(prog && total>1){
+        const pct=Math.round(((phaseIdx+0.5)/total)*100);
+        inner+='<div class="bar mt16"><i style="width:'+pct+'%"></i></div>'
+          +'<div class="row between mt8"><span class="faint" style="font-size:11.5px">'+escapeHtml(prog.phases[0].name)+'</span><span class="faint" style="font-size:11.5px">du er her</span><span class="faint" style="font-size:11.5px">'+escapeHtml(prog.phases[total-1].name)+'</span></div>';
+      }
+    } else if(goal || prog){
+      inner='<div class="mt12"><div style="font-weight:700;font-size:16px">'+escapeHtml(goal||(prog?prog.title:'Din træning'))+'</div>'
+        +'<div class="faint mt4" style="font-size:12.5px">'+(curPhase?('Fase: '+escapeHtml(curPhase.name)+(curPhase.note?' · '+escapeHtml(curPhase.note):'')):'Sæt en måldato for at få en nedtælling')+'</div></div>';
+    } else {
+      inner='<div class="mt12"><div style="font-weight:700;font-size:16px">Sæt et mål</div><div class="faint mt4" style="font-size:12.5px">Opret et program og sæt en måldato for at følge din vej.</div></div>';
+    }
+    el.innerHTML='<div class="card" style="background:linear-gradient(150deg,#1a1f16,#14171C);border-color:rgba(198,255,67,.18)"><div class="row between">'+eyebrow+pillHtml+'</div>'+inner+'</div>';
+    const dl=document.getElementById('homeDate'); if(dl){ let s=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'short'}); dl.textContent=s.charAt(0).toUpperCase()+s.slice(1); }
+  }
+  function openProgramById(id){curProgramId=id;program=programs.find(p=>p.id===id)||null;curPhaseId=null;curSessionId=null;renderProgramDetail();go('program');}
+  function renderProgramDetail(){
+    const badge=document.getElementById('programBadge');
+    const labels={ai:'🤖 AI-genereret',import:'📄 Importeret',self:'✏️ Selvbygget'};
+    if(badge)badge.textContent=(program&&labels[program.method])||'Program';
+    const t=document.getElementById('programTitleInput');if(t)t.value=(program&&program.title)||'Program';
+    renderPhaseList();
+  }
+  function renameProgram(v){if(program){program.title=v;scheduleSave();renderLibrary();}}
+  function deleteProgram(){if(!program)return;programs=programs.filter(p=>p.id!==curProgramId);program=null;curProgramId=null;scheduleSave();renderLibrary();go('programs');toast('Program slettet');}
+  function sampleEMProgram(){
+    return {title:'Vejen mod EM',phases:[
+      {id:uid(),name:'Grundtræning 1',dates:'13.–30. jul',note:'Styrke + tung base',status:'done',sessions:[]},
+      {id:uid(),name:'Samling 3',dates:'31. jul–2. aug',note:'Let uge',status:'done',sessions:[]},
+      {id:uid(),name:'Grundtræning 2',dates:'4.–21. aug',note:'Styrke → power · kontrastmetode',status:'now',sessions:[
+        {id:uid(),name:'Pas A · Tung underkrop',exercises:[
+          {id:uid(),name:'Trap Bar Deadlift',equipment:'Stang',sets:'4',reps:'4',load:'RIR 2'},
+          {id:uid(),name:'Sled Push',equipment:'Maskine',sets:'4',reps:'15-20m',load:'Tung'},
+          {id:uid(),name:'Bulgarian Split Squat',equipment:'Håndvægt',sets:'3',reps:'8/ben',load:'RIR 2-3'},
+          {id:uid(),name:'Hip Thrust',equipment:'Stang',sets:'3',reps:'6',load:'RIR 2'}
+        ]},
+        {id:uid(),name:'Pas B · Overkrop + reaktiv',exercises:[
+          {id:uid(),name:'Box Jump',equipment:'Kropsvægt',sets:'3',reps:'4',load:'20-30 cm'},
+          {id:uid(),name:'Deadlift (konventionel)',equipment:'Stang',sets:'3',reps:'5',load:'135 kg'},
+          {id:uid(),name:'Bench Press',equipment:'Stang',sets:'4',reps:'5',load:'RIR 2'},
+          {id:uid(),name:'Pull-up',equipment:'Kropsvægt',sets:'4',reps:'6',load:'+vægt'}
+        ]}
+      ]},
+      {id:uid(),name:'Speciel forberedelse',dates:'25. aug–17. sep',note:'Power / sprint fokus',status:'upcoming',sessions:[]},
+      {id:uid(),name:'Skarphedsfase',dates:'22. sep–2. okt',note:'Høj kvalitet, lav volumen',status:'upcoming',sessions:[]},
+      {id:uid(),name:'Taper',dates:'6.–8. okt',note:'Hold snap',status:'upcoming',sessions:[]},
+      {id:uid(),name:'🏆 EM-uge',dates:'12.–18. okt',note:'Restitution + aktivering',status:'upcoming',sessions:[]}
+    ]};
+  }
+  function startSelfProgram(){
+    newProgram('self',{title:'Mit program',phases:[{id:uid(),name:'Blok 1',dates:'',note:'',status:'now',sessions:[]}]});
+    scheduleSave();renderProgramDetail();
+    go('program');setTimeout(()=>toast('Byg dit program — tilføj pas og øvelser'),350);
+  }
+
+  function getPhase(id){return program&&program.phases.find(p=>p.id===id);}
+  function getSession(ph,id){return ph&&ph.sessions.find(s=>s.id===id);}
+
+  function renderPhaseList(){
+    const el=document.getElementById('phaseList');if(!el)return;
+    if(!program||!program.phases.length){el.innerHTML='<p class="faint" style="font-size:13px">Ingen faser endnu — tilføj din første blok nedenfor.</p>';return;}
+    el.innerHTML='<div class="card">'+program.phases.map(ph=>{
+      const st=ph.status||'upcoming';
+      return '<button class="phase-btn phase '+st+'" onclick="openPhase(\''+ph.id+'\')"><div class="dot"></div>'
+        +'<div class="rail" style="flex:1"><div class="row between"><h3'+(st==='now'?' class="accent"':'')+'>'+escapeHtml(ph.name)+'</h3><span class="faint" style="font-size:12px">'+escapeHtml(ph.dates||'')+'</span></div>'
+        +'<div class="faint" style="font-size:12.5px">'+(ph.note?escapeHtml(ph.note)+' · ':'')+ph.sessions.length+' pas</div></div>'+ARROW+'</button>';
+    }).join('')+'</div>';
+  }
+  function addPhase(){
+    if(!program)return;
+    program.phases.push({id:uid(),name:'Ny blok',dates:'',note:'',status:'upcoming',sessions:[]});
+    renderProgramDetail();scheduleSave();
+  }
+
+  function openPhase(id){curPhaseId=id;renderPhase();go('phase');}
+  function renderPhase(){
+    const ph=getPhase(curPhaseId);if(!ph)return;
+    document.getElementById('phaseName').value=ph.name||'';
+    document.getElementById('phaseDates').value=ph.dates||'';
+    const list=document.getElementById('sessionList');
+    list.innerHTML=ph.sessions.length?ph.sessions.map(s=>
+      '<button class="row-card" onclick="openSession(\''+s.id+'\')"><div style="flex:1"><h3>'+escapeHtml(s.name)+'</h3><div class="faint" style="font-size:12px">'+s.exercises.length+' øvelser</div></div>'+ARROW+'</button>'
+    ).join(''):'<p class="faint mt8" style="font-size:13px">Ingen pas endnu.</p>';
+  }
+  function editPhaseField(f,v){const ph=getPhase(curPhaseId);if(!ph)return;ph[f]=v;scheduleSave();if(f==='name'||f==='dates')renderPhaseList();}
+  function addSession(){const ph=getPhase(curPhaseId);if(!ph)return;ph.sessions.push({id:uid(),name:'Nyt pas',exercises:[]});renderPhase();renderPhaseList();scheduleSave();}
+  function deletePhase(){if(!program)return;program.phases=program.phases.filter(p=>p.id!==curPhaseId);renderProgramDetail();scheduleSave();go('program');}
+
+  function openSession(id){curSessionId=id;renderSession();go('session');}
+  function renderSession(){
+    const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);if(!s)return;
+    document.getElementById('sessionName').value=s.name||'';
+    document.getElementById('sessionPhaseLabel').textContent=ph.name||'Blok';
+    const list=document.getElementById('exerciseList');
+    list.innerHTML=s.exercises.length?s.exercises.map(exRowHtml).join(''):'<p class="faint mt8" style="font-size:13px">Ingen øvelser endnu.</p>';
+    s.exercises.forEach(bindExRow);
+  }
+  function exRowHtml(e){
+    return '<div class="ex-edit" data-id="'+e.id+'">'
+      +'<div class="row"><input class="ex-title" value="'+escapeAttr(e.name)+'" placeholder="Søg øvelse…"><button class="icon-btn" data-act="del" title="Fjern">✕</button></div>'
+      +(e.equipment?'<span class="src" style="margin-top:8px">'+escapeHtml(e.equipment)+'</span>':'')
+      +'<div class="ex-edit-grid mt8">'
+        +'<div><div class="mini-lab">Sæt</div><input class="mini-in" data-f="sets" inputmode="numeric" value="'+escapeAttr(e.sets||'')+'"></div>'
+        +'<div><div class="mini-lab">Reps</div><input class="mini-in" data-f="reps" inputmode="numeric" value="'+escapeAttr(e.reps||'')+'"></div>'
+        +'<div><div class="mini-lab">Vægt / RIR</div><input class="mini-in" data-f="load" value="'+escapeAttr(e.load||'')+'"></div>'
+      +'</div>'
+      +'<div class="row gap8 mt12"><button class="chip-btn" data-act="swap">🔍 Skift øvelse</button><button class="chip-btn" data-act="ai">🤖 AI foreslå</button></div>'
+      +'</div>';
+  }
+  function bindExRow(e){
+    const row=document.querySelector('.ex-edit[data-id="'+e.id+'"]');if(!row)return;
+    const nameInp=row.querySelector('.ex-title');
+    nameInp.addEventListener('input',()=>{e.name=nameInp.value;scheduleSave();});
+    bindExAutocomplete(nameInp,picked=>{e.name=picked.name;e.equipment=picked.equipment||'';scheduleSave();renderSession();});
+    row.querySelectorAll('.mini-in[data-f]').forEach(inp=>inp.addEventListener('input',()=>{e[inp.dataset.f]=inp.value;scheduleSave();}));
+    row.querySelector('[data-act="del"]').addEventListener('click',()=>{const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);s.exercises=s.exercises.filter(x=>x.id!==e.id);renderSession();renderPhase();scheduleSave();});
+    row.querySelector('[data-act="swap"]').addEventListener('click',()=>{nameInp.focus();nameInp.select();});
+    row.querySelector('[data-act="ai"]').addEventListener('click',()=>aiSwap(e));
+  }
+  function editSessionField(f,v){const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);if(!s)return;s[f]=v;scheduleSave();if(f==='name')renderPhase();}
+  function addExerciseToSession(){
+    const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);if(!s)return;
+    s.exercises.push({id:uid(),name:'',equipment:'',sets:'3',reps:'8',load:''});
+    renderSession();scheduleSave();
+    const rows=document.querySelectorAll('#exerciseList .ex-edit');const last=rows[rows.length-1];if(last)last.querySelector('.ex-title').focus();
+  }
+  async function aiSwap(e){
+    try{
+      const alt=await api('/api/exercises/alternative?name='+encodeURIComponent(e.name||''));
+      if(!alt){toast('Ingen anbefaling fundet');return;}
+      const old=e.name||'øvelsen';e.name=alt.name;e.equipment=alt.equipment||'';
+      renderSession();scheduleSave();
+      toast('🤖 '+alt.name+' i stedet for '+old);
+    }catch(ex){toast('Kunne ikke hente forslag');}
+  }
+
+  function collectAI(){
+    const sel=id=>{const g=document.getElementById(id);const b=g&&g.querySelector('.sel');return b?b.textContent.trim():null;};
+    const selMulti=id=>{const g=document.getElementById(id);return g?[...g.querySelectorAll('.sel')].map(b=>b.textContent.trim()):[];};
+    const val=id=>{const el=document.getElementById(id);return el?el.value:null;};
+    const p=currentProfile||{};
+    return {
+      name:val('aiName')||null,
+      goal:sel('aiGoal'), experience:sel('aiExp'),
+      days:sel('aiDays'), sessionLength:parseInt(sel('aiLen'),10)||60,
+      equipment:selMulti('aiEquip'), focus:selMulti('aiFocus'), weaknesses:selMulti('aiWeak'),
+      weeks:parseInt(val('aiWeeks'),10)||8, injuries:val('aiInjury')||'', wish:val('aiWish')||'',
+      lifts:val('aiLifts')||'',
+      sport:p.sport||null, goalName:p.goal||null, goalDate:p.goalDate||null,
+      baselines:p.baselines||null
+    };
+  }
+  async function generateAI(){
+    const btn=document.getElementById('aiGenBtn');
+    btn.disabled=true;btn.textContent='Genererer program…';
+    try{
+      const ans=collectAI();
+      const r=await api('/api/program/generate',{method:'POST',body:ans});
+      newProgram('ai', r.program);
+      if(ans.name && ans.name.trim()) program.title=ans.name.trim();
+      scheduleSave();renderProgramDetail();
+      go('program');
+      setTimeout(()=>toast(r.source==='ai'?'Dit AI-program er klar 🤖':'Program klar ✅'),350);
+    }catch(ex){
+      toast('Kunne ikke generere — prøv igen');
+    }
+    btn.disabled=false;btn.textContent='Generér program →';
+  }
+
+  function onPdf(input){
+    const f=input.files&&input.files[0];if(!f)return;
+    importedFileName=f.name;
+    document.getElementById('pdfName').textContent=f.name;
+    document.getElementById('pdfSize').textContent=(f.size/1024).toFixed(0)+' KB';
+    document.getElementById('pdfPicked').classList.remove('hidden');
+  }
+  function importProgram(){
+    const btn=document.getElementById('pdfImportBtn');btn.disabled=true;btn.textContent='Importerer…';
+    setTimeout(()=>{
+      const base=sampleEMProgram();
+      newProgram('import',{title:importedFileName?importedFileName.replace(/\.pdf$/i,''):'Importeret program',phases:base.phases});
+      scheduleSave();renderProgramDetail();
+      btn.disabled=false;btn.textContent='Importér program';
+      go('program');setTimeout(()=>toast('Program importeret 📄'),350);
+    },1400);
+  }
+
+  // ---------- Genbrug fra andre programmer ----------
+  function findProg(id){return programs.find(p=>p.id===id);}
+  function findSess(prog,sid){for(const ph of (prog?prog.phases:[])){const s=ph.sessions.find(x=>x.id===sid);if(s)return s;}return null;}
+  function openReuseSheet(){
+    const body=document.getElementById('reuseBody');
+    const others=programs.filter(p=>p.id!==curProgramId && p.phases.some(ph=>ph.sessions.some(s=>s.exercises.length)));
+    if(!others.length){
+      body.innerHTML='<p class="faint" style="font-size:13px;line-height:1.5">Ingen andre programmer med øvelser endnu. Når du har flere programmer, kan du genbruge pas og øvelser herfra.</p>';
+    }else{
+      body.innerHTML=others.map(p=>{
+        const sess=[].concat.apply([],p.phases.map(ph=>ph.sessions)).filter(s=>s.exercises.length);
+        return '<div class="mt16"><div class="eyebrow">'+escapeHtml(p.title||'Program')+'</div>'+
+          sess.map(s=>{
+            const exs=s.exercises.map(e=>'<button class="reuse-ex" onclick="reuseExercise(\''+p.id+'\',\''+s.id+'\',\''+e.id+'\')"><span>'+escapeHtml(e.name)+'</span><span class="faint" style="font-size:11px;white-space:nowrap">'+escapeHtml(e.sets||'')+'×'+escapeHtml(e.reps||'')+'  ＋</span></button>').join('');
+            return '<div class="card mt8" style="padding:12px"><div class="row between" style="align-items:center"><h3 style="font-size:14px">'+escapeHtml(s.name)+'</h3><button class="chip-btn" style="flex:0 0 auto;padding:8px 12px" onclick="reuseSession(\''+p.id+'\',\''+s.id+'\')">Kopiér hele pas</button></div><div class="mt8">'+exs+'</div></div>';
+          }).join('')+'</div>';
+      }).join('');
+    }
+    document.getElementById('scrimReuse').classList.add('open');
+    document.getElementById('reuseSheet').classList.add('open');
+  }
+  function closeReuse(){document.getElementById('scrimReuse').classList.remove('open');document.getElementById('reuseSheet').classList.remove('open');}
+  function reuseExercise(pid,sid,eid){
+    const src=findSess(findProg(pid),sid);if(!src)return;const e=src.exercises.find(x=>x.id===eid);if(!e)return;
+    const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);if(!s)return;
+    s.exercises.push({id:uid(),name:e.name,equipment:e.equipment||'',sets:e.sets||'',reps:e.reps||'',load:e.load||''});
+    renderSession();renderPhase();scheduleSave();toast('Tilføjet: '+e.name);
+  }
+  function reuseSession(pid,sid){
+    const src=findSess(findProg(pid),sid);if(!src)return;
+    const ph=getPhase(curPhaseId),s=getSession(ph,curSessionId);if(!s)return;
+    src.exercises.forEach(e=>s.exercises.push({id:uid(),name:e.name,equipment:e.equipment||'',sets:e.sets||'',reps:e.reps||'',load:e.load||''}));
+    renderSession();renderPhase();scheduleSave();closeReuse();toast('Kopieret '+src.exercises.length+' øvelser');
+  }
+
+  function bindExAutocomplete(input,onPick){
+    input.setAttribute('autocomplete','off');
+    input.addEventListener('input',()=>onExerciseInput(input));
+    input.addEventListener('focus',()=>{if(input.value.trim())onExerciseInput(input);});
+    input.addEventListener('blur',()=>setTimeout(hideSuggest,150));
+    input._onPick=onPick;
+  }
+
+  // ---------- Autocomplete mod øvelsesdatabasen ----------
+  let exSuggestEl=null, exActiveInput=null, exCurrentList=[], exTimer=null;
+  function ensureSuggest(){
+    if(exSuggestEl)return;
+    exSuggestEl=document.createElement('div');
+    exSuggestEl.className='ex-suggest hidden';
+    document.getElementById('device').appendChild(exSuggestEl);
+    exSuggestEl.addEventListener('mousedown',ev=>{
+      const b=ev.target.closest('button[data-i]');if(!b)return;ev.preventDefault();
+      const e=exCurrentList[+b.dataset.i];
+      if(exActiveInput&&e){ if(typeof exActiveInput._onPick==='function')exActiveInput._onPick(e); else exActiveInput.value=e.name; }
+      hideSuggest();
+    });
+  }
+  function hideSuggest(){if(exSuggestEl)exSuggestEl.classList.add('hidden');}
+  function positionSuggest(input){
+    const d=document.getElementById('device').getBoundingClientRect();
+    const r=input.getBoundingClientRect();
+    exSuggestEl.style.left=(r.left-d.left)+'px';
+    exSuggestEl.style.top=(r.bottom-d.top+4)+'px';
+    exSuggestEl.style.width=Math.max(r.width,240)+'px';
+  }
+  function onExerciseInput(input){
+    exActiveInput=input;
+    const q=input.value.trim();
+    clearTimeout(exTimer);
+    if(q.length<1){hideSuggest();return;}
+    exTimer=setTimeout(()=>fetchSuggest(q,input),130);
+  }
+  async function fetchSuggest(q,input){
+    try{
+      const list=await api('/api/exercises?q='+encodeURIComponent(q)+'&limit=8');
+      if(exActiveInput!==input||input.value.trim()!==q)return;
+      exCurrentList=list;
+      if(!list.length){hideSuggest();return;}
+      ensureSuggest();
+      if(!exSuggestEl)return;
+      exSuggestEl.innerHTML=list.map((e,i)=>'<button type="button" data-i="'+i+'"><span class="es-name">'+escapeHtml(e.name)+'</span><span class="es-eq">'+escapeHtml(e.equipment||'')+'</span></button>').join('');
+      positionSuggest(input);
+      exSuggestEl.classList.remove('hidden');
+    }catch(e){}
+  }
+  // (gamle finishBuild/renderCustom er erstattet af det redigerbare program-format ovenfor)
+
+  // chip-toggles på AI-skærmen ([data-multi] = flervalg, ellers enkeltvalg)
+  document.querySelectorAll('#aiGoal,#aiExp,#aiDays,#aiLen,#aiEquip,#aiFocus,#aiWeak').forEach(group=>{
+    group.addEventListener('click',e=>{
+      if(e.target.tagName!=='BUTTON')return;
+      if(group.hasAttribute('data-multi')){e.target.classList.toggle('sel');}
+      else{group.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));e.target.classList.add('sel');}
+    });
+  });
+  function fillAiContext(){
+    const el=document.getElementById('aiName');
+    if(el && !el.value){
+      const g=((currentProfile&&currentProfile.goal)||'').trim();
+      // Ligner et mål en konkurrence? Så "Program mod X" — ellers brug målet direkte.
+      el.value = g ? (/\d{4}|EM|DM|VM|mesterskab|konkurrence|cup|turnering/i.test(g) ? 'Program mod '+g.split(' — ')[0].trim() : g) : 'Mit styrkeprogram';
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
